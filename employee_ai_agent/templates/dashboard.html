@@ -1,0 +1,1998 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee AI | Enterprise HRMS</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #1e293b;
+    color: white;
+    position: fixed;
+    padding: 25px 15px;
+    overflow-y: auto;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 13px;
+    margin-bottom: 7px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sidebar a:hover { background: #334155; }
+
+.main {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.logout {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.welcome, .card, .panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 25px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.card {
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.card:hover { transform: translateY(-4px); }
+
+.card h3 { color: #2563eb; }
+.card p { color: #64748b; line-height: 1.5; }
+
+.panel { display: none; }
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin: 7px 0 15px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.action {
+    padding: 11px 17px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px 0;
+}
+
+.delete-btn { background: #dc2626; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.table-wrap { overflow-x: auto; }
+.success { color: green; }
+.error { color: red; }
+
+.ai-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.ai-messages {
+    min-height: 280px;
+    max-height: 440px;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+    background: #f8fafc;
+}
+.ai-message {
+    max-width: 85%;
+    padding: 11px 14px;
+    margin: 8px 0;
+    border-radius: 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+.ai-message.user {
+    margin-left: auto;
+    background: #dbeafe;
+}
+.ai-message.assistant {
+    margin-right: auto;
+    background: white;
+    border: 1px solid #e2e8f0;
+}
+.ai-chat-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.ai-chat-form input {
+    flex: 1;
+    margin: 0;
+}
+.ai-chat-form button {
+    margin: 0;
+    white-space: nowrap;
+}
+.ai-chat-note {
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-top: 25px;
+}
+.metric-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+    border-left: 4px solid #2563eb;
+}
+.metric-card h3 {
+    margin: 0 0 10px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+}
+.metric-card .metric-value {
+    margin: 0;
+    color: #0f172a;
+    font-size: 26px;
+    font-weight: bold;
+}
+.analytics-section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-top: 22px;
+    box-shadow: 0 3px 10px #00000010;
+}
+.analytics-section h2 { margin-top: 0; }
+select, textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; margin: 7px 0 15px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+.inline-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.inline-actions button { margin: 2px 0; }
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+}
+.chart-card {
+    background: #fff;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000010;
+    min-width: 0;
+}
+.chart-card h3 { margin-top: 0; color: #334155; }
+.chart-wrap { position: relative; height: 290px; }
+.chart-note { color: #64748b; font-size: 13px; }
+\n@media(max-width:700px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+    .main { margin-left: 0; padding: 20px; }
+}
+
+
+/* MODERN ENTERPRISE UI */
+:root { --ink:#17243a; --muted:#718096; --line:#e7edf5; --blue:#315eea; --canvas:#f5f7fb; }
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--canvas); color:var(--ink); }
+.sidebar { width:258px; padding:24px 16px 18px; background:#fff; color:var(--ink); border-right:1px solid var(--line); box-shadow:8px 0 28px #243b5308; display:flex; flex-direction:column; z-index:20; }
+.brand { display:flex; align-items:center; gap:11px; padding:3px 10px 25px; border-bottom:1px solid var(--line); margin-bottom:20px; }
+.brand-mark { width:39px; height:39px; border-radius:12px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#315eea,#6b8cff); font-size:13px; font-weight:800; letter-spacing:-.5px; }
+.brand strong { display:block; font-size:16px; letter-spacing:-.3px; }
+.brand small { display:block; margin-top:3px; color:#8794a8; font-size:9px; letter-spacing:1.25px; font-weight:800; }
+.nav-label { padding:15px 11px 8px; color:#9aa6b7; font-size:10px; letter-spacing:1.15px; font-weight:800; }
+.sidebar a.nav-link { display:flex; align-items:center; gap:12px; color:#637188; padding:10px 12px; margin:2px 0; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; transition:.18s ease; }
+.sidebar a.nav-link span { width:18px; text-align:center; color:#8b98aa; font-size:16px; }
+.sidebar a.nav-link:hover { color:var(--blue); background:#f3f6ff; }
+.sidebar a.nav-link.active { color:var(--blue); background:#edf2ff; box-shadow:inset 3px 0 0 var(--blue); }
+.sidebar a.nav-link.active span { color:var(--blue); }
+.sidebar-footer { display:flex; align-items:center; gap:9px; margin:20px 8px 0; padding:13px 10px 2px; border-top:1px solid var(--line); color:#93a0b1; font-size:11px; margin-top:auto; }
+.status-dot { width:7px; height:7px; border-radius:50%; background:#20b486; box-shadow:0 0 0 3px #20b48620; }
+.main { margin-left:258px; padding:30px 38px 48px; max-width:calc(100% - 258px); }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; margin:0 0 27px; padding:0 0 19px; border-bottom:1px solid var(--line); }
+.topbar h1 { margin:0; color:#17243a; font-size:25px; font-weight:750; letter-spacing:-.8px; }
+.topbar p { margin:5px 0 0; color:#8793a5; font-size:12px; }
+button, .logout { border:0; border-radius:9px; background:var(--blue); color:#fff; padding:10px 16px; font-weight:650; cursor:pointer; box-shadow:0 4px 10px #315eea22; }
+button:hover, .logout:hover { filter:brightness(.96); transform:translateY(-1px); }
+.welcome { margin:0 0 22px; padding:23px 25px; border:1px solid #e7edff; border-radius:15px; background:linear-gradient(110deg,#edf3ff,#fff 72%); box-shadow:0 5px 20px #243b5307; }
+.welcome h2 { margin:0 0 6px; font-size:20px; letter-spacing:-.4px; }
+.welcome p { margin:4px 0; color:#718096; font-size:13px; }
+.analytics-grid { gap:15px; margin-top:18px; }
+.metric-card, .analytics-section, .card, .panel, .chart-card { border:1px solid var(--line); border-radius:13px; background:#fff; box-shadow:0 5px 18px #243b5308; }
+.metric-card { padding:19px 20px; border-left:0; position:relative; overflow:hidden; }
+.metric-card:before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:#6c8cff; }
+.metric-card h3 { color:#8793a5; font-size:11px; letter-spacing:.35px; text-transform:uppercase; }
+.metric-card .metric-value { color:#1b2b45; font-size:25px; letter-spacing:-.7px; }
+.analytics-section { padding:20px 22px; margin-top:16px; }
+.analytics-section h2 { font-size:15px; letter-spacing:-.2px; }
+.cards { gap:15px; margin-top:20px; }
+.card { padding:20px; transition:.18s ease; }
+.card:hover { transform:translateY(-2px); border-color:#cbd7ff; box-shadow:0 10px 24px #243b5310; }
+.card h3 { color:#273750; font-size:14px; }
+.card p { color:#8793a5; font-size:12px; line-height:1.55; }
+.panel { padding:24px; margin-top:0; min-height:300px; }
+.panel h2 { margin:0 0 18px; font-size:20px; letter-spacing:-.5px; }
+table { border-collapse:separate; border-spacing:0; overflow:hidden; border:1px solid var(--line); border-radius:10px; }
+th { background:#f6f8fc; color:#66758b; font-size:11px; text-transform:uppercase; letter-spacing:.45px; }
+td, th { padding:12px 14px; border-bottom:1px solid #edf1f6; }
+tr:last-child td { border-bottom:0; }
+input, select, textarea { border:1px solid #dce4ef; border-radius:9px; padding:11px 12px; background:#fff; color:var(--ink); }
+input:focus, select:focus, textarea:focus { outline:3px solid #315eea18; border-color:#8ba5ff; }
+.chart-card { padding:18px; }
+.chart-card h3 { margin:0 0 12px; font-size:13px; }
+.chart-note { color:#8290a3; font-size:12px; }
+
+.leave-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 18px; }
+.leave-toolbar select { min-width:150px; }
+.leave-card { border:1px solid var(--line); border-radius:12px; padding:18px; margin:14px 0; background:#fff; }
+.leave-card h3 { margin:0 0 10px; color:var(--ink); font-size:15px; }
+.leave-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:12px 0; }
+.leave-meta div { background:#f7f9fc; border-radius:8px; padding:10px; }
+.leave-meta small { display:block; color:#8290a3; margin-bottom:4px; }
+.leave-reason { padding:12px; background:#f8faff; border-left:3px solid #8ba5ff; border-radius:7px; margin:12px 0; }
+.leave-status { display:inline-block; border-radius:20px; padding:5px 10px; font-size:11px; font-weight:700; text-transform:capitalize; background:#fff4d6; color:#936400; }
+.leave-status.approved { background:#e7f7ed; color:#187344; }
+.leave-status.rejected { background:#ffeded; color:#b42318; }
+.leave-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:14px; }
+.leave-actions button { border:0; border-radius:8px; padding:9px 14px; cursor:pointer; font-weight:600; }
+.leave-actions .approve { background:#e7f7ed; color:#187344; }
+.leave-actions .reject { background:#ffeded; color:#b42318; }
+.leave-note { width:100%; max-width:520px; min-height:65px; margin-top:8px; }
+
+@media(max-width:900px) { .sidebar { width:220px; } .main { margin-left:220px; max-width:calc(100% - 220px); padding:24px; } }
+@media(max-width:700px) { .sidebar { width:100%; height:auto; position:relative; display:block; } .sidebar-footer { margin-top:14px; } .main { margin-left:0; max-width:100%; padding:18px; } .topbar { align-items:flex-start; } .welcome { padding:18px; } }
+
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand"><div class="brand-mark">EA</div><div><strong>Employee AI</strong><small>ENTERPRISE HRMS</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-link active" data-view="dashboard" onclick="showDashboard()"><span>▦</span> Dashboard</a>
+    <a class="nav-link" onclick="loadEmployees()"><span>♙</span> Employees</a>
+    <a class="nav-link" onclick="showAIChat()"><span>✧</span> AI Assistant</a>
+    <div class="nav-label">PEOPLE & INSIGHTS</div>
+    <a class="nav-link" id="navAdd" onclick="showAddEmployee()"><span>＋</span> Add Employee</a>
+    <a class="nav-link" onclick="showSearch()"><span>⌕</span> Search Employee</a>
+    <a class="nav-link" id="navUpdate" onclick="showUpdate()"><span>✎</span> Update Employee</a>
+    <a class="nav-link" id="navDelete" onclick="showDelete()"><span>⌫</span> Delete Employee</a>
+    <a class="nav-link" onclick="showDepartment()"><span>☷</span> Department Filter</a>
+    <a class="nav-link" onclick="showHRAnalytics()"><span>▥</span> HR Analytics</a>
+    <a class="nav-link" id="navTasks" onclick="showTaskManagement()"><span>✓</span> Task Management</a>
+    <a class="nav-link" onclick="loadSalary()"><span>₹</span> Salary Analysis</a>
+    <div class="nav-label">OPERATIONS</div>
+    <a class="nav-link" id="navApprovals" onclick="loadAIApprovals()"><span>✓</span> AI Approvals</a>
+    <a class="nav-link" id="navLeaveManagement" onclick="loadLeaveManagement()"><span>▣</span> Leave Management</a>
+    <a class="nav-link" id="navMyLeaveRequests" onclick="loadMyLeaveRequests()"><span>▣</span> My Leave Requests</a>
+    <a class="nav-link" id="navFund" onclick="showFund()"><span>◈</span> Fund Requests</a>
+    <a class="nav-link" onclick="loadDuplicates()"><span>▤</span> Duplicate Report</a>
+    <a class="nav-link" id="navImport" onclick="showImportEmployees()"><span>⇧</span> Import Excel</a>
+    <a class="nav-link" id="navExport" onclick="exportEmployeesExcel()"><span>⇩</span> Export Excel</a>
+    <div class="sidebar-footer"><div class="status-dot"></div><span>System workspace</span></div>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Employee Management AI Platform</p>
+        </div>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div id="dashboardHome">
+    <section class="welcome">
+        <h2>Welcome, <span id="username">User</span>!</h2>
+        <p id="userrole">Role: Unknown</p>
+        <p>Manage your employee operations from one place.</p>
+    </section>
+
+    <section aria-label="Dashboard analytics">
+        <div class="analytics-grid">
+            <div class="metric-card">
+                <h3>Total Employees</h3>
+                <p class="metric-value" id="analyticsEmployeeCount">—</p>
+            </div>
+            <div class="metric-card">
+                <h3>Total Departments</h3>
+                <p class="metric-value" id="departmentCount">—</p>
+            </div>
+            <div class="metric-card">
+                <h3>Average Salary</h3>
+                <p class="metric-value" id="averageSalary">—</p>
+            </div>
+            <div class="metric-card">
+                <h3>Highest Salary</h3>
+                <p class="metric-value" id="highestSalary">—</p>
+            </div>
+        </div>
+
+        <div class="analytics-section">
+            <h2>Department-wise Employees</h2>
+            <div id="departmentAnalytics">Loading department statistics...</div>
+        </div>
+
+        <div class="analytics-section" id="recentActivitySection">
+            <h2>Recent Employee Activities</h2>
+            <div id="recentActivities">Loading recent activities...</div>
+        </div>
+    </section>
+
+    <section class="cards" id="cards">
+
+        <div class="card" onclick="showAIChat()">
+            <h3>AI Assistant</h3>
+            <p>Ask questions about employees, departments, salary and permitted fund checks.</p>
+        </div>
+
+        <div class="card" onclick="loadEmployees()">
+            <h3>Employee Management</h3>
+            <h2 id="employeeCount">...</h2>
+            <p>View all employee records.</p>
+        </div>
+
+        <div class="card" id="cardAdd" onclick="showAddEmployee()">
+            <h3>Add Employee</h3>
+            <p>Add new employee records.</p>
+        </div>
+
+        <div class="card" onclick="showSearch()">
+            <h3>Search Employee</h3>
+            <p>Find employees using Employee ID.</p>
+        </div>
+
+        <div class="card" id="cardUpdate" onclick="showUpdate()">
+            <h3>Update Employee</h3>
+            <p>Update employee information.</p>
+        </div>
+
+        <div class="card" id="cardDelete" onclick="showDelete()">
+            <h3>Delete Employee</h3>
+            <p>Remove employee records.</p>
+        </div>
+
+        <div class="card" onclick="showDepartment()">
+            <h3>Department Filter</h3>
+            <p>View department-wise employees.</p>
+        </div>
+
+        <div class="card" onclick="loadSalary()">
+            <h3>Salary Analysis</h3>
+            <p>Analyze salary information.</p>
+        </div>
+
+        <div class="card" onclick="loadDuplicates()">
+            <h3>Duplicate Report</h3>
+            <p>Identify duplicate emails.</p>
+        </div>
+
+        <div class="card" id="cardFund" onclick="showFund()">
+            <h3>Fund Requests</h3>
+            <p>Check available fund balance.</p>
+        </div>
+
+    </section>
+
+    </div>
+
+    <section class="panel" id="panel">
+        <h2 id="panelTitle">Details</h2>
+        <div id="panelContent"></div>
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+// USER INFORMATION FROM SERVER-SIDE SESSION
+
+const currentUser = {{ user | tojson }};
+const name = currentUser.name || "User";
+const role = (currentUser.role || "").toLowerCase();
+
+document.getElementById("username").innerText = name;
+document.getElementById("userrole").innerText =
+    "Role: " + (role ? role.toUpperCase() : "Unknown");
+
+
+// ROLE-BASED FRONTEND VISIBILITY
+// Backend authorization remains the actual security control.
+
+function hideElement(id) {
+    const element = document.getElementById(id);
+    if (element) element.style.display = "none";
+}
+
+function applyRoleAccess() {
+    if (role === "finance") {
+        hideElement("recentActivitySection");
+        hideElement("navAdd");
+        hideElement("navUpdate");
+        hideElement("navDelete");
+        hideElement("navFund");
+        hideElement("navApprovals");
+        hideElement("navLeaveManagement");
+        hideElement("navMyLeaveRequests");
+        hideElement("navExport");
+        hideElement("navImport");
+        hideElement("navTasks");
+
+        hideElement("cardAdd");
+        hideElement("cardUpdate");
+        hideElement("cardDelete");
+        hideElement("cardFund");
+    } else if (role === "hr") {
+        hideElement("recentActivitySection");
+        hideElement("navDelete");
+        hideElement("navApprovals");
+        hideElement("cardDelete");
+    } else if (role === "employee") {
+        hideElement("recentActivitySection");
+        hideElement("navAdd");
+        hideElement("navUpdate");
+        hideElement("navDelete");
+        hideElement("navFund");
+        hideElement("navApprovals");
+        hideElement("navLeaveManagement");
+        hideElement("navExport");
+        hideElement("navImport");
+        hideElement("cardAdd");
+        hideElement("cardUpdate");
+        hideElement("cardDelete");
+        hideElement("cardFund");
+    } else if (role !== "admin") {
+        hideElement("recentActivitySection");
+        // Unknown roles should not see write/action controls.
+        hideElement("navAdd");
+        hideElement("navUpdate");
+        hideElement("navDelete");
+        hideElement("navFund");
+        hideElement("navApprovals");
+        hideElement("navLeaveManagement");
+        hideElement("navExport");
+        hideElement("navImport");
+        hideElement("cardAdd");
+        hideElement("cardUpdate");
+        hideElement("cardDelete");
+        hideElement("cardFund");
+    }
+}
+
+applyRoleAccess();
+
+
+// LOGOUT - CLEAR SERVER SESSION
+
+async function logout() {
+    try {
+        const response = await fetch("/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to logout. Please try again.");
+        }
+
+        window.location.replace("/");
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// DISPLAY PANEL
+
+function setActiveNavigation(element) {
+    document.querySelectorAll(".sidebar .nav-link").forEach(link => link.classList.remove("active"));
+    if (element) element.classList.add("active");
+}
+
+function openPanel(title, content) {
+    document.getElementById("panelTitle").innerText = title;
+    document.getElementById("panelContent").innerHTML = content;
+    document.getElementById("dashboardHome").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    const link = [...document.querySelectorAll(".sidebar .nav-link")].find(a => (a.getAttribute("onclick") || "").includes(title) || (a.textContent || "").trim().toLowerCase().includes(title.toLowerCase()));
+    setActiveNavigation(link || document.querySelector(".sidebar .nav-link.active"));
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function showDashboard() {
+    document.getElementById("panel").style.display = "none";
+    document.getElementById("dashboardHome").style.display = "block";
+    setActiveNavigation(document.querySelector('[data-view="dashboard"]'));
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+
+// SAFE HTML DISPLAY
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+// TABLE
+
+function makeTable(records) {
+    if (!records || records.length === 0) {
+        return "<p>No records found.</p>";
+    }
+
+    const columns = Object.keys(records[0]);
+
+    let html = '<div class="table-wrap"><table><thead><tr>';
+
+    columns.forEach(col => {
+        html += `<th>${escapeHTML(col)}</th>`;
+    });
+
+    html += "</tr></thead><tbody>";
+
+    records.forEach(record => {
+        html += "<tr>";
+        columns.forEach(col => {
+            html += `<td>${escapeHTML(record[col])}</td>`;
+        });
+        html += "</tr>";
+    });
+
+    return html + "</tbody></table></div>";
+}
+
+
+// VIEW EMPLOYEES
+
+async function loadEmployees() {
+    try {
+        const response = await fetch("/employees");
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.detail);
+
+        document.getElementById("employeeCount").innerText =
+            data.total_employees;
+
+        const exportButton = (role === "admin" || role === "hr")
+            ? '<button class="action" onclick="exportEmployeesExcel()">Download Excel</button>'
+            : "";
+
+        openPanel(
+            "All Employees",
+            `${exportButton}
+             <p>Total Employees: ${data.total_employees}</p>
+             ${makeTable(data.employees)}`
+        );
+
+    } catch(error) {
+        openPanel("Error", escapeHTML(error.message));
+    }
+}
+
+
+// EXPORT EMPLOYEE DATA TO EXCEL
+function exportEmployeesExcel() {
+    if (role !== "admin" && role !== "hr") {
+        alert("You do not have permission to export employee data.");
+        return;
+    }
+    window.location.href = "/employees/export";
+}
+
+
+// IMPORT EMPLOYEE DATA FROM EXCEL
+function showImportEmployees() {
+    if (role !== "admin" && role !== "hr") {
+        alert("You do not have permission to import employee data.");
+        return;
+    }
+
+    openPanel("Import Employees from Excel", `
+        <p>Upload an .xlsx file with these exact columns in the first row:</p>
+        <p><strong>Employee ID, Employee Name, Department, Designation, Salary, Email, Joining Date</strong></p>
+        <form id="excelImportForm" onsubmit="importEmployeesExcel(event)">
+            <label for="employeeExcelFile">Choose Excel file (.xlsx)</label>
+            <input id="employeeExcelFile" name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+            <button class="action" type="submit">Upload and Import</button>
+        </form>
+        <div id="excelImportResult" aria-live="polite"></div>
+    `);
+}
+
+async function importEmployeesExcel(event) {
+    event.preventDefault();
+    if (role !== "admin" && role !== "hr") {
+        alert("You do not have permission to import employee data.");
+        return;
+    }
+
+    const form = document.getElementById("excelImportForm");
+    const fileInput = document.getElementById("employeeExcelFile");
+    const resultBox = document.getElementById("excelImportResult");
+    if (!fileInput.files.length) {
+        resultBox.innerHTML = "<p>Please choose an Excel file first.</p>";
+        return;
+    }
+
+    const file = fileInput.files[0];
+    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+        resultBox.innerHTML = "<p>Please upload a valid .xlsx file.</p>";
+        return;
+    }
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.innerText = "Importing...";
+    resultBox.innerHTML = "<p>Uploading and validating records...</p>";
+
+    try {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await fetch("/employees/import", { method: "POST", body: formData });
+        const data = await response.json();
+        if (!response.ok) {
+            const detail = typeof data.detail === "string" ? data.detail : (data.detail?.message || "Excel import failed.");
+            throw new Error(detail);
+        }
+
+        let html = `<p><strong>${Number(data.total_imported || 0)}</strong> employees imported successfully.</p>` +
+                   `<p><strong>${Number(data.total_failed || 0)}</strong> rows failed.</p>`;
+        if (data.failed_rows && data.failed_rows.length) {
+            html += "<h3>Rows that could not be imported</h3><div class=\"table-wrap\"><table><thead><tr><th>Excel Row</th><th>Employee ID</th><th>Reason</th></tr></thead><tbody>";
+            data.failed_rows.forEach(item => {
+                html += `<tr><td>${escapeHTML(item.row)}</td><td>${escapeHTML(item.employee_id)}</td><td>${escapeHTML(item.reason)}</td></tr>`;
+            });
+            html += "</tbody></table></div>";
+        }
+        resultBox.innerHTML = html;
+        if (Number(data.total_imported || 0) > 0) {
+            loadDashboardAnalytics();
+        }
+    } catch (error) {
+        resultBox.innerHTML = `<p class=\"error\">${escapeHTML(error.message)}</p>`;
+    } finally {
+        submitButton.disabled = false;
+        submitButton.innerText = "Upload and Import";
+    }
+}
+
+
+// EMPLOYEE FORM
+
+function employeeForm(title, employee = {}) {
+    return `
+        <form id="employeeForm">
+
+            <label>Employee ID</label>
+            <input type="number" name="emp_id"
+                value="${escapeHTML(employee.emp_id || "")}"
+                ${employee.emp_id ? "readonly" : "required"}>
+
+            <label>Employee Name</label>
+            <input type="text" name="emp_name"
+                value="${escapeHTML(employee.emp_name || "")}" required>
+
+            <label>Department</label>
+            <input type="text" name="dept"
+                value="${escapeHTML(employee.dept || "")}" required>
+
+            <label>Designation</label>
+            <input type="text" name="desig"
+                value="${escapeHTML(employee.desig || "")}" required>
+
+            <label>Salary</label>
+            <input type="number" name="salary"
+                min="0" step="0.01"
+                value="${escapeHTML(employee.salary ?? "")}" required>
+
+            <label>Email</label>
+            <input type="email" name="email"
+                value="${escapeHTML(employee.email || "")}" required>
+
+            <label>Joining Date</label>
+            <input type="date" name="joining_date"
+                value="${escapeHTML(String(employee.joining_date || "").slice(0,10))}"
+                required>
+
+            <button type="submit" class="action">${title}</button>
+
+        </form>
+        <p id="formResult"></p>
+    `;
+}
+
+function getEmployeeFormData(form) {
+    const data = new FormData(form);
+
+    return {
+        emp_id: Number(data.get("emp_id")),
+        emp_name: data.get("emp_name").trim(),
+        dept: data.get("dept").trim(),
+        desig: data.get("desig").trim(),
+        salary: Number(data.get("salary")),
+        email: data.get("email").trim(),
+        joining_date: data.get("joining_date")
+    };
+}
+
+
+// ADD EMPLOYEE
+
+function showAddEmployee() {
+    openPanel("Add New Employee", employeeForm("Add Employee"));
+
+    document.getElementById("employeeForm")
+        .addEventListener("submit", submitAddEmployee);
+}
+
+async function submitAddEmployee(event) {
+    event.preventDefault();
+
+    const employee = getEmployeeFormData(event.target);
+    const result = document.getElementById("formResult");
+
+    try {
+        const response = await fetch("/employees", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify(employee)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.detail || "Unable to add employee");
+
+        result.className = "success";
+        result.textContent = "Employee added successfully!";
+
+        event.target.reset();
+        refreshEmployeeCount();
+
+    } catch(error) {
+        result.className = "error";
+        result.textContent = error.message;
+    }
+}
+
+
+// SEARCH EMPLOYEE
+
+function showSearch() {
+    openPanel("Search Employee", `
+        <input type="number" id="searchId" placeholder="Enter Employee ID">
+        <button class="action" onclick="searchEmployee()">Search</button>
+        <div id="searchResult"></div>
+    `);
+}
+
+async function searchEmployee() {
+    const id = document.getElementById("searchId").value;
+    if (!id) return alert("Enter Employee ID");
+
+    try {
+        const response = await fetch(`/employees/${encodeURIComponent(id)}`);
+        const data = await response.json();
+
+        document.getElementById("searchResult").innerHTML =
+            response.ok ? makeTable([data]) : escapeHTML(data.detail);
+
+    } catch(error) {
+        document.getElementById("searchResult").textContent = error.message;
+    }
+}
+
+
+// UPDATE EMPLOYEE
+
+function showUpdate() {
+    openPanel("Update Employee", `
+        <label>Enter Employee ID</label>
+        <input type="number" id="updateId" placeholder="Employee ID">
+        <button class="action" onclick="findEmployeeForUpdate()">Find Employee</button>
+        <div id="updateFormArea"></div>
+    `);
+}
+
+async function findEmployeeForUpdate() {
+    const id = document.getElementById("updateId").value;
+    if (!id) return alert("Enter Employee ID");
+
+    try {
+        const response = await fetch(`/employees/${encodeURIComponent(id)}`);
+        const employee = await response.json();
+
+        if (!response.ok) throw new Error(employee.detail || "Employee not found");
+
+        document.getElementById("updateFormArea").innerHTML =
+            employeeForm("Save Changes", employee);
+
+        document.getElementById("employeeForm")
+            .addEventListener("submit", submitUpdateEmployee);
+
+    } catch(error) {
+        document.getElementById("updateFormArea").innerHTML =
+            `<p class="error">${escapeHTML(error.message)}</p>`;
+    }
+}
+
+async function submitUpdateEmployee(event) {
+    event.preventDefault();
+
+    const employee = getEmployeeFormData(event.target);
+    const id = employee.emp_id;
+    const result = document.getElementById("formResult");
+
+    try {
+        const response = await fetch(`/employees/${id}`, {
+            method: "PUT",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({
+                emp_name: employee.emp_name,
+                dept: employee.dept,
+                desig: employee.desig,
+                salary: employee.salary,
+                email: employee.email,
+                joining_date: employee.joining_date
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.detail || "Update failed");
+
+        result.className = "success";
+        result.textContent = data.message || "Employee updated successfully!";
+
+        refreshEmployeeCount();
+
+    } catch(error) {
+        result.className = "error";
+        result.textContent = error.message;
+    }
+}
+
+
+// DELETE EMPLOYEE
+
+function showDelete() {
+    openPanel("Delete Employee", `
+        <label>Employee ID</label>
+        <input type="number" id="deleteId" placeholder="Enter Employee ID">
+        <button class="action delete-btn" onclick="deleteEmployee()">Delete Employee</button>
+        <div id="deleteResult"></div>
+    `);
+}
+
+async function deleteEmployee() {
+    const id = document.getElementById("deleteId").value;
+    if (!id) return alert("Enter Employee ID");
+
+    const confirmed = confirm(
+        `Are you sure you want to permanently delete employee ${id}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch(`/employees/${encodeURIComponent(id)}`, {
+            method: "DELETE"
+        });
+
+        const data = await response.json();
+
+        document.getElementById("deleteResult").textContent =
+            data.message || data.detail;
+
+        if (!response.ok) {
+            document.getElementById("deleteResult").className = "error";
+        } else {
+            document.getElementById("deleteResult").className = "success";
+            refreshEmployeeCount();
+        }
+
+    } catch(error) {
+        document.getElementById("deleteResult").textContent = error.message;
+    }
+}
+
+
+// REFRESH COUNT
+
+async function refreshEmployeeCount() {
+    try {
+        const response = await fetch("/employees");
+        const data = await response.json();
+
+        if (response.ok) {
+            document.getElementById("employeeCount").textContent =
+                data.total_employees;
+        }
+    } catch(error) {
+        console.error(error);
+    }
+}
+
+
+// DASHBOARD ANALYTICS
+function formatCurrency(value) {
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) return "₹0";
+    return "₹" + amount.toLocaleString("en-IN", {
+        maximumFractionDigits: 2
+    });
+}
+
+async function loadDashboardAnalytics() {
+    const departmentBox = document.getElementById("departmentAnalytics");
+
+    try {
+        const response = await fetch("/employees", {
+            credentials: "same-origin"
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Unable to load employee analytics.");
+        }
+
+        const employees = Array.isArray(data.employees) ? data.employees : [];
+        const salaries = employees
+            .map(employee => Number(employee.salary))
+            .filter(value => Number.isFinite(value) && value >= 0);
+
+        const departments = {};
+        employees.forEach(employee => {
+            const department = String(employee.dept || "Unassigned").trim() || "Unassigned";
+            departments[department] = (departments[department] || 0) + 1;
+        });
+
+        document.getElementById("analyticsEmployeeCount").textContent = data.total_employees ?? employees.length;
+        document.getElementById("departmentCount").textContent = Object.keys(departments).length;
+        document.getElementById("averageSalary").textContent = salaries.length
+            ? formatCurrency(salaries.reduce((sum, value) => sum + value, 0) / salaries.length)
+            : "N/A";
+        document.getElementById("highestSalary").textContent = salaries.length
+            ? formatCurrency(Math.max(...salaries))
+            : "N/A";
+
+        const departmentRows = Object.entries(departments)
+            .sort((a, b) => b[1] - a[1])
+            .map(([department, count]) => ({
+                department,
+                employee_count: count
+            }));
+
+        departmentBox.innerHTML = makeTable(departmentRows);
+    } catch (error) {
+        departmentBox.innerHTML = `<p class="error">${escapeHTML(error.message)}</p>`;
+        ["analyticsEmployeeCount", "departmentCount", "averageSalary", "highestSalary"]
+            .forEach(id => document.getElementById(id).textContent = "N/A");
+    }
+
+    if (role === "admin") {
+        const activityBox = document.getElementById("recentActivities");
+        try {
+            const response = await fetch("/audit-logs", {
+                credentials: "same-origin"
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Unable to load audit logs.");
+            }
+
+            const recentLogs = Array.isArray(data.audit_logs)
+                ? data.audit_logs.slice(0, 10)
+                : [];
+            activityBox.innerHTML = `<p>Total recorded activities: ${Number(data.total_logs) || 0}</p>${makeTable(recentLogs)}`;
+        } catch (error) {
+            activityBox.innerHTML = `<p class="error">${escapeHTML(error.message)}</p>`;
+        }
+    }
+}
+
+
+// DEPARTMENT FILTER
+
+function showDepartment() {
+    openPanel("Department Filter", `
+        <input type="text" id="department" placeholder="Enter Department">
+        <button class="action" onclick="filterDepartment()">Search</button>
+        <div id="departmentResult"></div>
+    `);
+}
+
+async function filterDepartment() {
+    const dept = document.getElementById("department").value.trim();
+    if (!dept) return alert("Enter department");
+
+    try {
+        const response = await fetch(
+            `/departments/${encodeURIComponent(dept)}/employees`
+        );
+
+        const data = await response.json();
+
+        document.getElementById("departmentResult").innerHTML =
+            response.ok
+            ? `<p>Total: ${data.total_employees}</p>${makeTable(data.employees)}`
+            : escapeHTML(data.detail);
+
+    } catch(error) {
+        document.getElementById("departmentResult").textContent = error.message;
+    }
+}
+
+
+// SALARY ANALYSIS
+
+async function loadSalary() {
+    try {
+        const response = await fetch("/salary-analysis");
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.detail);
+
+        let html = "<table>";
+
+        for (const [key, value] of Object.entries(data)) {
+            html += `<tr><th>${escapeHTML(key)}</th>
+                     <td>${escapeHTML(value ?? "N/A")}</td></tr>`;
+        }
+
+        openPanel("Salary Analysis", html + "</table>");
+
+    } catch(error) {
+        openPanel("Error", escapeHTML(error.message));
+    }
+}
+
+
+// DUPLICATE REPORT
+
+async function loadDuplicates() {
+    try {
+        const response = await fetch("/duplicate-report");
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.detail);
+
+        openPanel(
+            "Duplicate Report",
+            `<p>Duplicate Emails: ${data.total_duplicate_emails}</p>
+             ${makeTable(data.duplicates)}`
+        );
+
+    } catch(error) {
+        openPanel("Error", escapeHTML(error.message));
+    }
+}
+
+
+// EMPLOYEE: VIEW OWN LEAVE REQUESTS AND ADMIN DECISIONS
+
+async function submitLeaveRequest(event) {
+    event.preventDefault();
+    if (role !== "employee") {
+        alert("Only employee accounts can submit leave requests.");
+        return;
+    }
+
+    const form = event.currentTarget;
+    const result = document.getElementById("leaveSubmitResult");
+    const button = document.getElementById("submitLeaveButton");
+    const formData = new FormData(form);
+    const payload = {
+        leave_type: String(formData.get("leave_type") || "").trim(),
+        start_date: formData.get("start_date"),
+        end_date: formData.get("end_date"),
+        reason: String(formData.get("reason") || "").trim()
+    };
+
+    if (!payload.leave_type || !payload.start_date || !payload.end_date || payload.reason.length < 5) {
+        result.className = "error";
+        result.textContent = "Please complete all fields. Reason must be at least 5 characters.";
+        return;
+    }
+    if (payload.end_date < payload.start_date) {
+        result.className = "error";
+        result.textContent = "End date cannot be before start date.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+    result.className = "";
+    result.textContent = "Submitting your leave request...";
+
+    try {
+        const response = await fetch("/employee/leave-requests", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.detail || "Unable to submit leave request.");
+        }
+
+        await loadMyLeaveRequests();
+        const refreshedResult = document.getElementById("leaveSubmitResult");
+        if (refreshedResult) {
+            refreshedResult.className = "success";
+            refreshedResult.textContent = `Leave request #${data.leave_id} submitted successfully. Status: ${data.status || "pending"}.`;
+        }
+    } catch (error) {
+        result.className = "error";
+        result.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Submit Leave Request";
+    }
+}
+
+async function loadMyLeaveRequests() {
+    if (role !== "employee") {
+        openPanel("Access denied", "<p>This section is available to employee accounts.</p>");
+        return;
+    }
+    openPanel("My Leave Requests", "<p>Loading your leave requests...</p>");
+    try {
+        const response = await fetch("/employee/leave-requests", { credentials: "same-origin" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to load your leave requests.");
+        const requests = Array.isArray(data.requests) ? data.requests : [];
+        let html = `
+            <section class="leave-card">
+                <h3>Apply for Leave</h3>
+                <p>Submit a leave application for Admin/HR review.</p>
+                <form id="leaveRequestForm" onsubmit="submitLeaveRequest(event)">
+                    <label for="leaveType">Leave Type</label>
+                    <select id="leaveType" name="leave_type" required>
+                        <option value="">Select leave type</option>
+                        <option value="Casual Leave">Casual Leave</option>
+                        <option value="Sick Leave">Sick Leave</option>
+                        <option value="Earned Leave">Earned Leave</option>
+                        <option value="Other Leave">Other Leave</option>
+                    </select>
+                    <div class="leave-meta">
+                        <div>
+                            <label for="leaveStartDate">Start Date</label>
+                            <input id="leaveStartDate" name="start_date" type="date" required>
+                        </div>
+                        <div>
+                            <label for="leaveEndDate">End Date</label>
+                            <input id="leaveEndDate" name="end_date" type="date" required>
+                        </div>
+                    </div>
+                    <label for="leaveReason">Reason</label>
+                    <textarea id="leaveReason" name="reason" minlength="5" maxlength="1000" placeholder="Explain why you need leave..." required></textarea>
+                    <button class="action" id="submitLeaveButton" type="submit">Submit Leave Request</button>
+                    <p id="leaveSubmitResult" aria-live="polite"></p>
+                </form>
+            </section>
+            <p>View the status and review notes for leave applications you have submitted.</p>
+            <div class="leave-toolbar"><button class="action" type="button" onclick="loadMyLeaveRequests()">Refresh</button></div>
+            <p><strong>${requests.length}</strong> leave request(s) found.</p>`;
+        if (!requests.length) {
+            html += '<article class="leave-card"><p>You have not submitted any leave requests yet.</p></article>';
+        } else {
+            requests.forEach(item => {
+                const status = String(item.status || "pending").toLowerCase();
+                const safeStatus = ["pending", "approved", "rejected"].includes(status) ? status : "pending";
+                html += `
+                    <article class="leave-card">
+                        <h3>Leave Request #${escapeHTML(item.leave_id)}</h3>
+                        <span class="leave-status ${safeStatus}">${escapeHTML(safeStatus)}</span>
+                        <div class="leave-meta">
+                            <div><small>Leave type</small><strong>${escapeHTML(item.leave_type || "—")}</strong></div>
+                            <div><small>Start date</small><strong>${escapeHTML(String(item.start_date || "—").slice(0,10))}</strong></div>
+                            <div><small>End date</small><strong>${escapeHTML(String(item.end_date || "—").slice(0,10))}</strong></div>
+                            <div><small>Submitted</small><strong>${escapeHTML(String(item.created_at || "—").slice(0,19))}</strong></div>
+                            <div><small>Reviewed at</small><strong>${escapeHTML(String(item.reviewed_at || "—").slice(0,19))}</strong></div>
+                        </div>
+                        <div class="leave-reason"><strong>Your reason</strong><p>${escapeHTML(item.reason || "No reason provided")}</p></div>
+                        <div class="leave-reason"><strong>Admin/HR review note</strong><p>${escapeHTML(item.review_note || (safeStatus === "pending" ? "Your request is awaiting review." : "No review note was provided."))}</p></div>
+                    </article>`;
+            });
+        }
+        openPanel("My Leave Requests", html);
+        const today = new Date();
+        const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        const startInput = document.getElementById("leaveStartDate");
+        const endInput = document.getElementById("leaveEndDate");
+        if (startInput && endInput) {
+            startInput.min = localToday;
+            endInput.min = localToday;
+            startInput.addEventListener("change", () => {
+                endInput.min = startInput.value || localToday;
+                if (endInput.value && endInput.value < endInput.min) endInput.value = endInput.min;
+            });
+        }
+    } catch (error) {
+        openPanel("My Leave Requests", `<p class="error">${escapeHTML(error.message)}</p>`);
+    }
+}
+
+
+// EMPLOYEE LEAVE REQUESTS (ADMIN + HR)
+
+async function loadLeaveManagement() {
+    if (!['admin', 'hr'].includes(role)) {
+        openPanel('Access denied', '<p>Only Admin and HR can review employee leave requests.</p>');
+        return;
+    }
+    openPanel('Leave Management', '<p>Loading employee leave requests...</p>');
+    try {
+        const filter = document.getElementById('leaveStatusFilter')?.value || 'pending';
+        const response = await fetch(`/hr/leave-requests?status=${encodeURIComponent(filter)}`, {
+            credentials: 'same-origin'
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || 'Unable to load leave requests.');
+        const requests = Array.isArray(data.requests) ? data.requests : [];
+        let html = `
+            <p>Review leave applications submitted by employees. Approval decisions are recorded in the request history.</p>
+            <div class="leave-toolbar">
+                <label for="leaveStatusFilter">Show requests</label>
+                <select id="leaveStatusFilter" onchange="loadLeaveManagement()">
+                    <option value="pending" ${filter === 'pending' ? 'selected' : ''}>Pending</option>
+                    <option value="approved" ${filter === 'approved' ? 'selected' : ''}>Approved</option>
+                    <option value="rejected" ${filter === 'rejected' ? 'selected' : ''}>Rejected</option>
+                    <option value="all" ${filter === 'all' ? 'selected' : ''}>All requests</option>
+                </select>
+                <button class="action" onclick="loadLeaveManagement()">Refresh</button>
+            </div>
+            <p><strong>${requests.length}</strong> request(s) found.</p>`;
+        if (!requests.length) {
+            html += '<div class="leave-card"><p>No requests found for this status.</p></div>';
+        }
+        requests.forEach(item => {
+            const status = String(item.status || 'pending').toLowerCase();
+            const pending = status === 'pending';
+            const id = Number(item.leave_id);
+            html += `
+                <article class="leave-card">
+                    <h3>${escapeHTML(item.emp_name || 'Employee')} — Leave Request #${id}</h3>
+                    <span class="leave-status ${escapeHTML(status)}">${escapeHTML(status)}</span>
+                    <div class="leave-meta">
+                        <div><small>Employee ID</small><strong>${escapeHTML(item.emp_id)}</strong></div>
+                        <div><small>Department</small><strong>${escapeHTML(item.dept || '—')}</strong></div>
+                        <div><small>Leave type</small><strong>${escapeHTML(item.leave_type || '—')}</strong></div>
+                        <div><small>Start date</small><strong>${escapeHTML(item.start_date || '—')}</strong></div>
+                        <div><small>End date</small><strong>${escapeHTML(item.end_date || '—')}</strong></div>
+                    </div>
+                    <div class="leave-reason"><strong>Employee reason</strong><p>${escapeHTML(item.reason || 'No reason provided')}</p></div>
+                    ${item.review_note ? `<p><strong>Reviewer note:</strong> ${escapeHTML(item.review_note)}</p>` : ''}
+                    ${pending ? `<label for="leaveNote${id}">Admin/HR review note (optional)</label>
+                        <textarea class="leave-note" id="leaveNote${id}" placeholder="Add a short reason or note..."></textarea>
+                        <div class="leave-actions">
+                            <button class="approve" onclick="decideLeaveRequest(${id}, 'approved')">Approve leave</button>
+                            <button class="reject" onclick="decideLeaveRequest(${id}, 'rejected')">Reject leave</button>
+                        </div>` : ''}
+                </article>`;
+        });
+        openPanel('Leave Management', html);
+    } catch (error) {
+        openPanel('Leave Management', `<p class="error">${escapeHTML(error.message)}</p>`);
+    }
+}
+
+async function decideLeaveRequest(leaveId, decision) {
+    if (!['admin', 'hr'].includes(role)) {
+        alert('Only Admin and HR can review leave requests.');
+        return;
+    }
+    const action = decision === 'approved' ? 'approve' : 'reject';
+    if (!confirm(`Are you sure you want to ${action} leave request #${leaveId}?`)) return;
+    const note = document.getElementById(`leaveNote${leaveId}`)?.value?.trim() || null;
+    try {
+        const response = await fetch(`/hr/leave-requests/${leaveId}/decision`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            credentials: 'same-origin',
+            body: JSON.stringify({decision, review_note: note})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || `Unable to ${action} leave request.`);
+        alert(data.message || `Leave request ${decision}.`);
+        await loadLeaveManagement();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// AI ACTION APPROVALS (ADMIN ONLY)
+
+async function loadAIApprovals() {
+    if (role !== "admin") {
+        openPanel("Access denied", "<p>You are not authorized to review AI approvals.</p>");
+        return;
+    }
+
+    openPanel("AI Action Approvals", "<p>Loading pending requests...</p>");
+    try {
+        const response = await fetch("/ai-approvals", {
+            credentials: "same-origin"
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to load approvals.");
+
+        const approvals = Array.isArray(data.approvals) ? data.approvals : [];
+        if (!approvals.length) {
+            openPanel("AI Action Approvals", "<p>No pending approval requests.</p>");
+            return;
+        }
+
+        let html = `<p><strong>Pending requests:</strong> ${Number(data.total_pending) || approvals.length}</p>`;
+        approvals.forEach(item => {
+            const payload = item.payload || {};
+            const details = Object.entries(payload)
+                .map(([key, value]) => `<tr><th>${escapeHTML(key)}</th><td>${escapeHTML(value)}</td></tr>`)
+                .join("");
+            html += `
+                <div class="analytics-section">
+                    <h3>Request #${escapeHTML(item.approval_id)} — ${escapeHTML(item.action_type)}</h3>
+                    <p><strong>Status:</strong> ${escapeHTML(item.status)}</p>
+                    <p><strong>Requested by user ID:</strong> ${escapeHTML(item.requested_by)}</p>
+                    <p><strong>Requested at:</strong> ${escapeHTML(item.requested_at)}</p>
+                    <div class="table-wrap"><table>${details}</table></div>
+                    <div class="inline-actions">
+                        <button class="action" onclick="decideAIApproval(${Number(item.approval_id)}, 'approve')">Approve</button>
+                        <button class="action delete-btn" onclick="decideAIApproval(${Number(item.approval_id)}, 'reject')">Reject</button>
+                    </div>
+                </div>`;
+        });
+        openPanel("AI Action Approvals", html);
+    } catch (error) {
+        openPanel("AI Action Approvals", `<p class="error">${escapeHTML(error.message)}</p>`);
+    }
+}
+
+async function decideAIApproval(approvalId, decision) {
+    if (role !== "admin") {
+        alert("Only Admin can review AI approval requests.");
+        return;
+    }
+
+    const actionText = decision === "approve" ? "approve" : "reject";
+    if (!confirm(`Are you sure you want to ${actionText} request #${approvalId}?`)) return;
+
+    const reason = prompt("Enter a review reason (optional):") || "Reviewed by Admin";
+    try {
+        const response = await fetch(`/ai-approvals/${approvalId}/${decision}`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "same-origin",
+            body: JSON.stringify({reason})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || `Unable to ${actionText} request.`);
+        alert(data.message || `Request ${actionText}d successfully.`);
+        await loadAIApprovals();
+        refreshEmployeeCount();
+        loadDashboardAnalytics();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// FUND BALANCE CHECK + ADMIN ADD FUNDS
+
+function showFund() {
+    const addFundsSection = role === "admin" ? `
+        <hr>
+        <h3>Add Funds (Admin only)</h3>
+        <p>First-time use: set your 6-digit Security PIN. Keep it private.</p>
+        <label>Set Security PIN (6 digits)</label>
+        <input type="password" id="setupPin" inputmode="numeric" maxlength="6"
+            pattern="[0-9]{6}" placeholder="Create 6-digit PIN" autocomplete="new-password">
+        <button class="action" onclick="setupSecurityPin()">Set Security PIN</button>
+        <p id="pinSetupResult"></p>
+
+        <label>Amount to add (₹)</label>
+        <input type="number" id="addFundAmount" min="0.01" step="0.01"
+            placeholder="Enter amount to add">
+        <label>Security PIN</label>
+        <input type="password" id="addFundPin" inputmode="numeric" maxlength="6"
+            pattern="[0-9]{6}" placeholder="Enter your 6-digit PIN" autocomplete="off">
+        <button class="action" onclick="submitAddFunds()">Add Funds</button>
+        <div id="addFundResult"></div>
+    ` : "";
+
+    openPanel("Fund Management", `
+        <h3>Check Fund Balance</h3>
+        <input type="number" id="fundAmount"
+            placeholder="Enter requested amount" min="0.01" step="0.01">
+        <button class="action" onclick="checkFund()">Check Balance</button>
+        <div id="fundResult"></div>
+        ${addFundsSection}
+    `);
+}
+
+async function setupSecurityPin() {
+    const pin = document.getElementById("setupPin").value;
+    const resultBox = document.getElementById("pinSetupResult");
+    if (!/^\d{6}$/.test(pin)) {
+        resultBox.className = "error";
+        resultBox.textContent = "PIN must contain exactly 6 digits.";
+        return;
+    }
+    try {
+        const response = await fetch("/security-pin/setup", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "same-origin",
+            body: JSON.stringify({pin})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to set PIN");
+        resultBox.className = "success";
+        resultBox.textContent = data.message;
+        document.getElementById("setupPin").value = "";
+    } catch (error) {
+        resultBox.className = "error";
+        resultBox.textContent = error.message;
+    }
+}
+
+async function submitAddFunds() {
+    const amount = Number(document.getElementById("addFundAmount").value);
+    const pin = document.getElementById("addFundPin").value;
+    const resultBox = document.getElementById("addFundResult");
+    if (!Number.isFinite(amount) || amount <= 0) {
+        resultBox.className = "error";
+        resultBox.textContent = "Enter a valid amount greater than zero.";
+        return;
+    }
+    if (!/^\d{6}$/.test(pin)) {
+        resultBox.className = "error";
+        resultBox.textContent = "Enter your 6-digit Security PIN.";
+        return;
+    }
+    try {
+        const response = await fetch("/fund-add", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "same-origin",
+            body: JSON.stringify({amount, pin})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to add funds");
+        resultBox.className = "success";
+        resultBox.textContent = `Funds added: ₹${data.added_amount}. New balance: ₹${data.new_balance}.`;
+        document.getElementById("addFundAmount").value = "";
+        document.getElementById("addFundPin").value = "";
+    } catch (error) {
+        resultBox.className = "error";
+        resultBox.textContent = error.message;
+    }
+}
+
+async function checkFund() {
+    const amount = Number(document.getElementById("fundAmount").value);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        return alert("Enter a valid amount");
+    }
+
+    try {
+        const response = await fetch("/fund-check", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({requested_amount: amount})
+        });
+
+        const data = await response.json();
+
+        document.getElementById("fundResult").innerHTML =
+            `<pre>${escapeHTML(JSON.stringify(data, null, 2))}</pre>`;
+
+    } catch(error) {
+        document.getElementById("fundResult").textContent = error.message;
+    }
+}
+
+
+// AI ASSISTANT CHAT
+
+function showAIChat() {
+    openPanel("Employee Management AI Assistant", `
+        <div class="ai-chat">
+            <p class="ai-chat-note">Ask in normal English. Available actions depend on your logged-in role.</p>
+            <div id="aiMessages" class="ai-messages" aria-live="polite">
+                <div class="ai-message assistant">Hello ${escapeHTML(name)}! How can I help with employee management?</div>
+            </div>
+            <form id="aiChatForm" class="ai-chat-form">
+                <input type="text" id="aiMessageInput" maxlength="2000"
+                    placeholder="Ask about an employee, department or salary..." required>
+                <button type="submit" class="action" id="aiSendButton">Send</button>
+            </form>
+            <p class="ai-chat-note">Do not enter passwords, API keys or other confidential credentials.</p>
+        </div>
+    `);
+
+    document.getElementById("aiChatForm")
+        .addEventListener("submit", sendAIMessage);
+}
+
+function addAIMessage(message, sender) {
+    const messages = document.getElementById("aiMessages");
+    const bubble = document.createElement("div");
+    bubble.className = `ai-message ${sender}`;
+    bubble.textContent = message;
+    messages.appendChild(bubble);
+    messages.scrollTop = messages.scrollHeight;
+    return bubble;
+}
+
+async function sendAIMessage(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("aiMessageInput");
+    const button = document.getElementById("aiSendButton");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    addAIMessage(message, "user");
+    input.value = "";
+    input.disabled = true;
+    button.disabled = true;
+    button.textContent = "Thinking...";
+
+    const waitingBubble = addAIMessage("Thinking...", "assistant");
+
+    try {
+        const response = await fetch("/ai-chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "same-origin",
+            body: JSON.stringify({message: message})
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.detail || "AI request failed.");
+        }
+
+        waitingBubble.textContent = data.response || "The AI returned an empty response.";
+
+    } catch (error) {
+        waitingBubble.textContent = "Error: " + error.message;
+    } finally {
+        input.disabled = false;
+        button.disabled = false;
+        button.textContent = "Send";
+        input.focus();
+    }
+}
+
+
+
+
+
+// GRAPHICAL HR ANALYTICS
+let hrAnalyticsCharts = {};
+
+function destroyHRAnalyticsCharts() {
+    Object.values(hrAnalyticsCharts).forEach(chart => {
+        if (chart) chart.destroy();
+    });
+    hrAnalyticsCharts = {};
+}
+
+
+function showTaskManagement() {
+    if (!["admin", "hr", "employee"].includes(role)) {
+        openPanel("Access denied", "<p>You do not have access to Task Management.</p>");
+        return;
+    }
+    if (role === "employee") {
+        openPanel("My Assigned Tasks", `
+            <p>View your assigned work and update its completion percentage.</p>
+            <div id="myTasksList">Loading your tasks...</div>
+        `);
+        loadMyTasks();
+        return;
+    }
+    openPanel("Task Management", `
+        <p>Assign work to an employee and monitor progress.</p>
+        <div class="leave-card">
+            <h3>Assign New Task</h3>
+            <label for="taskEmployeeId">Employee ID</label>
+            <input id="taskEmployeeId" type="number" min="1" placeholder="Enter employee ID">
+            <label for="taskTitle">Task title</label>
+            <input id="taskTitle" maxlength="150" placeholder="e.g. Prepare monthly sales report">
+            <label for="taskDescription">Task description</label>
+            <textarea id="taskDescription" rows="3" maxlength="2000" placeholder="Expected work and deliverables"></textarea>
+            <label for="taskDueDate">Due date</label>
+            <input id="taskDueDate" type="date">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+                <option value="low">Low</option><option value="medium" selected>Medium</option>
+                <option value="high">High</option><option value="urgent">Urgent</option>
+            </select>
+            <button class="action" type="button" onclick="assignTask()">Assign Task</button>
+            <div id="taskAssignMessage" aria-live="polite"></div>
+        </div>
+        <button class="action secondary" type="button" onclick="loadAllTasks()">Refresh Task Report</button>
+        <div id="allTasksList">Loading tasks...</div>
+    `);
+    loadAllTasks();
+}
+
+async function assignTask() {
+    const empId = Number(document.getElementById("taskEmployeeId")?.value);
+    const title = document.getElementById("taskTitle")?.value.trim();
+    const description = document.getElementById("taskDescription")?.value.trim();
+    const dueDate = document.getElementById("taskDueDate")?.value || null;
+    const priority = document.getElementById("taskPriority")?.value || "medium";
+    const message = document.getElementById("taskAssignMessage");
+    if (!Number.isInteger(empId) || empId <= 0 || !title) {
+        message.textContent = "Enter a valid Employee ID and task title.";
+        return;
+    }
+    message.textContent = "Assigning task...";
+    try {
+        const response = await fetch("/hr/tasks", {
+            method: "POST", credentials: "same-origin",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({emp_id: empId, title, description, due_date: dueDate, priority})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to assign task.");
+        message.textContent = `Task #${data.task_id} assigned successfully.`;
+        document.getElementById("taskTitle").value = "";
+        document.getElementById("taskDescription").value = "";
+        loadAllTasks();
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function loadAllTasks() {
+    const box = document.getElementById("allTasksList");
+    if (!box) return;
+    box.textContent = "Loading tasks...";
+    try {
+        const response = await fetch("/hr/tasks", {credentials: "same-origin"});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to load tasks.");
+        const tasks = data.tasks || [];
+        if (!tasks.length) { box.innerHTML = "<p>No tasks assigned yet.</p>"; return; }
+        box.innerHTML = `<div class="table-wrap"><table><thead><tr>
+            <th>Task</th><th>Employee</th><th>Priority</th><th>Status</th><th>Progress</th><th>Due date</th><th>Latest update</th>
+            </tr></thead><tbody>${tasks.map(t => `<tr>
+            <td>${escapeHTML(String(t.title || ""))}</td>
+            <td>${escapeHTML(String(t.emp_name || ""))} (${Number(t.emp_id)})</td>
+            <td>${escapeHTML(String(t.priority || ""))}</td>
+            <td>${escapeHTML(String(t.status || "").replace("_"," "))}</td>
+            <td>${Number(t.progress_percent)}%</td>
+            <td>${escapeHTML(String(t.due_date || "—"))}</td>
+            <td>${escapeHTML(String(t.latest_update || "—"))}</td>
+            </tr>`).join("")}</tbody></table></div>`;
+    } catch (error) { box.textContent = error.message; }
+}
+
+async function loadMyTasks() {
+    const box = document.getElementById("myTasksList");
+    if (!box) return;
+    box.textContent = "Loading your tasks...";
+    try {
+        const response = await fetch("/employee/tasks", {credentials: "same-origin"});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to load your tasks.");
+        const tasks = data.tasks || [];
+        if (!tasks.length) { box.innerHTML = "<p>No tasks have been assigned to you yet.</p>"; return; }
+        box.innerHTML = tasks.map(t => `<div class="leave-card" style="margin-bottom:14px">
+            <h3>${escapeHTML(String(t.title || ""))}</h3>
+            <p>${escapeHTML(String(t.description || "No description provided."))}</p>
+            <p><strong>Priority:</strong> ${escapeHTML(String(t.priority))} |
+            <strong>Status:</strong> ${escapeHTML(String(t.status).replace("_"," "))} |
+            <strong>Due:</strong> ${escapeHTML(String(t.due_date || "Not set"))}</p>
+            <p><strong>Progress:</strong> ${Number(t.progress_percent)}%</p>
+            <div style="height:9px;background:#e5e7eb;border-radius:8px;overflow:hidden">
+                <div style="height:9px;width:${Math.max(0,Math.min(100,Number(t.progress_percent)))}%;background:#2563eb"></div>
+            </div>
+            <label for="taskProgress${Number(t.task_id)}">Completion percentage (0–100)</label>
+            <input id="taskProgress${Number(t.task_id)}" type="number" min="0" max="100" value="${Number(t.progress_percent)}">
+            <label for="taskNote${Number(t.task_id)}">Progress update</label>
+            <textarea id="taskNote${Number(t.task_id)}" rows="2" maxlength="1000">${escapeHTML(String(t.latest_update || ""))}</textarea>
+            <button class="action" type="button" onclick="updateTaskProgress(${Number(t.task_id)})">Update Progress</button>
+            <div id="taskUpdateMessage${Number(t.task_id)}"></div>
+        </div>`).join("");
+    } catch (error) { box.textContent = error.message; }
+}
+
+async function updateTaskProgress(taskId) {
+    const progress = Number(document.getElementById(`taskProgress${taskId}`)?.value);
+    const note = document.getElementById(`taskNote${taskId}`)?.value.trim() || null;
+    const message = document.getElementById(`taskUpdateMessage${taskId}`);
+    if (!Number.isInteger(progress) || progress < 0 || progress > 100) {
+        message.textContent = "Progress must be a whole number from 0 to 100.";
+        return;
+    }
+    message.textContent = "Saving progress...";
+    try {
+        const response = await fetch(`/employee/tasks/${taskId}/progress`, {
+            method: "PATCH", credentials: "same-origin",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({progress_percent: progress, update_note: note})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to update progress.");
+        loadMyTasks();
+    } catch (error) { message.textContent = error.message; }
+}
+
+function showHRAnalytics() {
+    openPanel("HR Analytics Dashboard", `
+        <p class="chart-note">Charts are calculated from current employee records in the database.</p>
+        <div class="analytics-grid">
+            <div class="metric-card">
+                <h3>Total Employees</h3>
+                <p class="metric-value" id="hrTotalEmployees">—</p>
+            </div>
+            <div class="metric-card">
+                <h3>Departments</h3>
+                <p class="metric-value" id="hrTotalDepartments">—</p>
+            </div>
+            <div class="metric-card">
+                <h3>Average Salary</h3>
+                <p class="metric-value" id="hrAverageSalary">—</p>
+            </div>
+            <div class="metric-card">
+                <h3>Highest Salary</h3>
+                <p class="metric-value" id="hrHighestSalary">—</p>
+            </div>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h3>Department-wise Headcount</h3>
+                <div class="chart-wrap"><canvas id="departmentChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Salary Distribution</h3>
+                <div class="chart-wrap"><canvas id="salaryDistributionChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Yearly Hiring Growth</h3>
+                <div class="chart-wrap"><canvas id="hiringGrowthChart"></canvas></div>
+            </div>
+        </div>
+        <p id="hrAnalyticsStatus" class="chart-note" aria-live="polite">Loading charts...</p>
+    `);
+    loadHRAnalyticsCharts();
+}
+
+async function loadHRAnalyticsCharts() {
+    const status = document.getElementById("hrAnalyticsStatus");
+    if (!status) return;
+
+    if (typeof Chart === "undefined") {
+        status.className = "error";
+        status.textContent = "Chart library could not load. Check your internet connection and refresh.";
+        return;
+    }
+
+    try {
+        const response = await fetch("/employees", { credentials: "same-origin" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to load employee data.");
+
+        const employees = Array.isArray(data.employees) ? data.employees : [];
+        const departmentCounts = {};
+        const salaryBands = {
+            "Below 30,000": 0,
+            "30,000–49,999": 0,
+            "50,000–74,999": 0,
+            "75,000–99,999": 0,
+            "100,000 and above": 0
+        };
+        const hiringByYear = {};
+
+        const salaries = [];
+        employees.forEach(employee => {
+            const dept = String(employee.dept || "Unassigned").trim() || "Unassigned";
+            departmentCounts[dept] = (departmentCounts[dept] || 0) + 1;
+
+            const salary = Number(employee.salary);
+            if (Number.isFinite(salary) && salary >= 0) {
+                salaries.push(salary);
+                if (salary < 30000) salaryBands["Below 30,000"]++;
+                else if (salary < 50000) salaryBands["30,000–49,999"]++;
+                else if (salary < 75000) salaryBands["50,000–74,999"]++;
+                else if (salary < 100000) salaryBands["75,000–99,999"]++;
+                else salaryBands["100,000 and above"]++;
+            }
+
+            const rawDate = String(employee.joining_date || "").slice(0, 10);
+            const match = rawDate.match(/^(\d{4})-\d{2}-\d{2}$/);
+            if (match) {
+                const year = match[1];
+                hiringByYear[year] = (hiringByYear[year] || 0) + 1;
+            }
+        });
+
+        const departmentEntries = Object.entries(departmentCounts).sort((a, b) => b[1] - a[1]);
+        const average = salaries.length
+            ? salaries.reduce((sum, value) => sum + value, 0) / salaries.length
+            : null;
+
+        document.getElementById("hrTotalEmployees").textContent = data.total_employees ?? employees.length;
+        document.getElementById("hrTotalDepartments").textContent = departmentEntries.length;
+        document.getElementById("hrAverageSalary").textContent = average === null ? "N/A" : formatCurrency(average);
+        document.getElementById("hrHighestSalary").textContent = salaries.length
+            ? formatCurrency(Math.max(...salaries))
+            : "N/A";
+
+        destroyHRAnalyticsCharts();
+
+        hrAnalyticsCharts.department = new Chart(document.getElementById("departmentChart"), {
+            type: "bar",
+            data: {
+                labels: departmentEntries.map(item => item[0]),
+                datasets: [{
+                    label: "Employees",
+                    data: departmentEntries.map(item => item[1]),
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        const salaryEntries = Object.entries(salaryBands);
+        hrAnalyticsCharts.salary = new Chart(document.getElementById("salaryDistributionChart"), {
+            type: "doughnut",
+            data: {
+                labels: salaryEntries.map(item => item[0]),
+                datasets: [{
+                    data: salaryEntries.map(item => item[1]),
+                    backgroundColor: ["#0f766e", "#2563eb", "#7c3aed", "#d97706", "#dc2626"],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom" } }
+            }
+        });
+
+        const years = Object.keys(hiringByYear).sort();
+        hrAnalyticsCharts.growth = new Chart(document.getElementById("hiringGrowthChart"), {
+            type: "line",
+            data: {
+                labels: years,
+                datasets: [{
+                    label: "Employees joined",
+                    data: years.map(year => hiringByYear[year]),
+                    borderColor: "#0f766e",
+                    backgroundColor: "#99f6e4",
+                    fill: true,
+                    tension: 0.25
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: true } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        status.className = "chart-note";
+        status.textContent = `Charts updated from ${employees.length} employee records.`;
+    } catch (error) {
+        status.className = "error";
+        status.textContent = error.message;
+    }
+}
+
+
+// INITIAL LOAD
+
+refreshEmployeeCount();
+loadDashboardAnalytics();
+
+</script>
+
+</body>
+</html>

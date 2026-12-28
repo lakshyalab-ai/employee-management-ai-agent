@@ -1,0 +1,12 @@
+﻿__pycache__/
+*.py[cod]
+data/*.xlsx
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+env/
+*_backup.py
+tempCodeRunnerFile.py
+*.log
