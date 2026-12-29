@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+jinja2
+pydantic[email]
+passlib[bcrypt]
+openpyxl
+itsdangerous
+mysql-connector-python
+google-genaigit 
